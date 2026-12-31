@@ -37,7 +37,8 @@ h3{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between}
 button.row{min-height:44px;border-radius:6px}button.row:hover{background:var(--line)}button.row[aria-pressed=true]{font-weight:700}
 .bar{position:relative;height:20px;margin-inline-end:78px;display:block}
 .bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--precipitation);border-radius:0 4px 4px 0}
-.row,.d{direction:ltr}.row>span:first-child,.d>span:first-child{direction:rtl}.days h3{flex-direction:row-reverse} /* העמודות גדלות משמאל לימין */
+/* אזור הגרפים מסודר משמאל לימין; הטקסט עצמו נשאר עברי */
+.ltr{direction:ltr}.ltr h2,.ltr p,.ltr h3 span,.row>span:first-child,.d>span:first-child{direction:rtl;text-align:left}
 .others i{background:var(--ghost)}.others [aria-pressed=true] i{background:var(--precipitation)}
 .bar u{position:absolute;inset-block:-5px;width:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
 .bar span{position:absolute;top:-2px;padding-inline-start:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -66,12 +67,12 @@ footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .c
 <div class="status"><span id="state" role="status"></span><button id="again">רענון</button><label class="file" id="filebox">טעינת קובץ מעודכן (xlsx)<input type="file" id="file" accept=".xlsx"></label><a id="src" target="_blank" rel="noopener">פתיחת הגיליון</a></div>
 </div></header>
 <main>
-<div class="band"><div class="in two">
+<div class="band"><div class="in two ltr">
 <section><h2>לפי חודשים</h2><p>מ״מ בעונה שנבחרה. הקו הדק מסמן את הממוצע החודשי.</p><div id="months"></div></section>
 <section><h2>כל העונות</h2><p>לחיצה על עונה מציגה אותה בכל העמוד. הקו הדק: ממוצע העונות שהסתיימו.</p><div id="seasons" class="others"></div></section>
 </div></div>
-<div class="band deep"><div class="in"><h2>ימי הגשם</h2><p id="daysub"></p><div class="days" id="days"></div></div></div>
-<div class="band"><div class="in"><h2>חודש מול חודש</h2><p>מ״מ בכל חודש. ככל שהכחול חזק יותר, ירד יותר גשם.</p><div class="scroll" tabindex="0" role="region" aria-label="טבלת חודשים ועונות"><table id="heat"></table></div></div></div>
+<div class="band deep"><div class="in ltr"><h2>ימי הגשם</h2><p id="daysub"></p><div class="days" id="days"></div></div></div>
+<div class="band"><div class="in ltr"><h2>חודש מול חודש</h2><p>מ״מ בכל חודש. ככל שהכחול חזק יותר, ירד יותר גשם.</p><div class="scroll" tabindex="0" role="region" aria-label="טבלת חודשים ועונות"><table id="heat"></table></div></div></div>
 <div class="band deep"><div class="in"><h2>שיאים מאז 2014</h2><p>מתוך כל המדידות בגיליון.</p><dl class="rec" id="rec"></dl></div></div>
 </main>
 <footer class="band"><div class="in"><p>עונה נמשכת מספטמבר עד אוגוסט. הממוצעים מחושבים מהמדידות היומיות של העונות שהסתיימו בלבד.</p><p id="fixes"></p><p>הטמפרטורה והרקע: תחזית לשעה הנוכחית, מבוססת על נתוני <a href="https://www.met.no/en" target="_blank" rel="noopener" lang="en">MET Norway</a> ברישיון <a href="https://creativecommons.org/licenses/by/4.0/deed.he" target="_blank" rel="noopener" lang="en">CC BY 4.0</a>.</p><p class="credits"><b>דן ויעל נועם</b> אספו את הנתונים עד 2026.<br><b>ד״ר ליאת שפר</b> אוספת ומעדכנת את הנתונים מאז 2026.</p><p class="made">האפליקציה נבנתה על ידי איתן שפר</p></div></footer>
