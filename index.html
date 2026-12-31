@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lehavim Precipitation Records</title>
-<meta name="claude:search" content="אפליקציית משקעים בעברית: כמויות הגשם בלהבים לפי יום, חודש ועונה מאז 2014. בוחרים עונה ומשווים אותה לממוצע ולשאר העונות בגרף מצטבר, בעמודות חודשיות, בטבלה צבעונית וברשימת ימי הגשם. Precipitation tracker, precipitation log, weather dashboard in Hebrew, slate blue-grey with animated precipitation that gets heavier as you scroll.">
+<meta name="claude:search" content="אפליקציית משקעים בעברית: כמויות הגשם בלהבים לפי יום, חודש ועונה מאז 2014. בוחרים עונה ומשווים אותה לממוצע ולשאר העונות בגרף מצטבר, בעמודות חודשיות, בטבלה צבעונית וברשימת ימי הגשם. Precipitation tracker, precipitation log, weather dashboard in Hebrew, slate blue-grey with an animated background that follows the current weather in Lehavim.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--sky:#40566b;--bg:#26343f;--ink:#f4f8fb;--soft:#c6d3de;--precipitation:#9bd3ff;--on:#0e1c28;--line:#4a5f72;--ghost:#8499ac;--skyink:#d3dee7}
@@ -15,6 +15,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:c
 .band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 .top b{font-size:20px}
+#wx{margin:14px 0 0;font-size:15px;color:var(--skyink)}#wxs{color:inherit;white-space:nowrap;font-size:13px;margin-inline-start:12px}#wx:not([hidden])+h1{margin-top:14px}
 .pick{display:flex;gap:6px;align-items:center}
 button,select,.file{font:inherit;color:inherit;min-height:44px;border:0;border-radius:8px;cursor:pointer}
 .pick button,.pick select{background:var(--bg);padding:0 14px;font-size:16px}
@@ -47,7 +48,7 @@ button.row{min-height:44px;border-radius:6px}button.row:hover{background:var(--l
 th{font-weight:500;font-size:14px;padding:8px 6px;color:var(--soft)}td{text-align:center;padding:9px 6px;border-radius:4px}.name{text-align:start;white-space:nowrap;color:var(--ink)}td.sum{font-weight:700}
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0}.rec dd{margin:0;font-size:34px;font-weight:700;line-height:1.15}.rec small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
 #wet{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));inset-inline-end:16px;display:flex;gap:10px;align-items:center;min-height:48px;padding:0 18px;border-radius:24px;background:var(--precipitation);color:var(--on);font-weight:500;box-shadow:0 4px 16px rgb(10 20 30/.45)}#wet:hover{background:#c3e4ff}#wet:focus-visible{outline-color:var(--ink)}
-footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .credits{margin-top:24px;color:var(--ink);font-size:16px}footer .made{margin-top:20px;font-size:12px}footer p{max-width:70ch;margin:0 0 8px}
+footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .credits{margin-top:24px;color:var(--ink);font-size:16px}footer .made{margin-top:20px;font-size:12px}footer a{color:inherit}footer p{max-width:70ch;margin:0 0 8px}
 @media(min-width:761px){#months .row{min-height:57px}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.kpi,.rec{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi dd{font-size:26px}}
 @media(max-width:600px){table{font-size:14px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
@@ -57,6 +58,7 @@ footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .c
 <canvas id="drops" aria-hidden="true"></canvas>
 <header class="band"><div class="in">
 <div class="top"><b lang="en" dir="ltr">Lehavim Precipitation Records</b><div class="pick"><button id="older" aria-label="העונה הקודמת">›</button><select id="season" aria-label="בחירת עונה"></select><button id="newer" aria-label="העונה הבאה">‹</button></div></div>
+<p id="wx" hidden><span id="wxt"></span> <a id="wxs" href="https://www.met.no/en" target="_blank" rel="noopener" lang="en" dir="ltr">MET Norway</a></p>
 <h1 id="head"></h1>
 <dl class="kpi" id="kpi"></dl>
 <div id="plot"><svg id="svg" tabindex="0" role="img"></svg><div id="tip" hidden></div></div>
@@ -71,8 +73,8 @@ footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .c
 <div class="band"><div class="in"><h2>חודש מול חודש</h2><p>מ״מ בכל חודש. ככל שהכחול חזק יותר, ירד יותר גשם.</p><div class="scroll" tabindex="0" role="region" aria-label="טבלת חודשים ועונות"><table id="heat"></table></div></div></div>
 <div class="band deep"><div class="in"><h2>שיאים מאז 2014</h2><p>מתוך כל המדידות בגיליון.</p><dl class="rec" id="rec"></dl></div></div>
 </main>
-<footer class="band"><div class="in"><p>עונה נמשכת מספטמבר עד אוגוסט. הממוצעים מחושבים מהמדידות היומיות של העונות שהסתיימו בלבד.</p><p id="fixes"></p><p class="credits"><b>דן ויעל נועם</b> אספו את הנתונים עד 2026.<br><b>ד״ר ליאת שפר</b> אוספת ומעדכנת את הנתונים מאז 2026.</p><p class="made">האפליקציה נבנתה על ידי איתן שפר</p></div></footer>
-<button id="wet"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor"/></svg><span>עצירת הגשם</span></button>
+<footer class="band"><div class="in"><p>עונה נמשכת מספטמבר עד אוגוסט. הממוצעים מחושבים מהמדידות היומיות של העונות שהסתיימו בלבד.</p><p id="fixes"></p><p>הטמפרטורה והרקע: תחזית לשעה הנוכחית, מבוססת על נתוני <a href="https://www.met.no/en" target="_blank" rel="noopener" lang="en">MET Norway</a> ברישיון <a href="https://creativecommons.org/licenses/by/4.0/deed.he" target="_blank" rel="noopener" lang="en">CC BY 4.0</a>.</p><p class="credits"><b>דן ויעל נועם</b> אספו את הנתונים עד 2026.<br><b>ד״ר ליאת שפר</b> אוספת ומעדכנת את הנתונים מאז 2026.</p><p class="made">האפליקציה נבנתה על ידי איתן שפר</p></div></footer>
+<button id="wet"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor"/></svg><span>עצירת האנימציה</span></button>
 <script>
 {
 const SHEET='1oOVGsHKALMXCEpNWQBgYcqQBIk_Ws__T',XL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
@@ -203,26 +205,67 @@ calc();pickHash();render();const ro=new ResizeObserver(()=>{show(null);draw()});
 live();
 }
 {
-// גשם ברקע: טפטוף בראש העמוד, מתחזק עם המיקום בעמוד ומאיץ בזמן גלילה
-const c=document.getElementById('drops'),g=c.getContext('2d'),btn=document.getElementById('wet'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-let W,H,P=[],raf=0,then=0,push=0,y0=scrollY,on=!calm.matches;
+// רקע וטמפרטורה: תחזית MET Norway לשעה הנוכחית בלהבים. בלי תשובה מוצגים עננים בלי גשם, ובלי טמפרטורה.
+const API='https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=31.373&lon=34.816';
+// סמל מזג האוויר -> [תיאור, עננות 0-1, סוג משקע, עוצמה, רעמים]
+const PLAIN={clearsky:['בהיר',0],fair:['בהיר ברובו',.2],partlycloudy:['מעונן חלקית',.5],cloudy:['מעונן',1],fog:['ערפל',.6,'fog']};
+function scene(sym){
+  const b=sym.replace(/_.*/,'');if(PLAIN[b])return PLAIN[b];
+  const m=/^(lights?|heavy)?(rain|sleet|snow)(showers)?(andthunder)?$/.exec(b);if(!m)throw 0;
+  const i=!m[1]?1:m[1]==='heavy'?2:0,t=m[2]==='rain'?(m[3]?['ממטרים קלים','ממטרים','ממטרים חזקים']:['גשם קל','גשם','גשם חזק']):m[2]==='snow'?(m[3]?['ממטרי שלג קלים','ממטרי שלג','ממטרי שלג כבדים']:['שלג קל','שלג','שלג כבד']):['גשם ושלג קלים','גשם ושלג','גשם ושלג כבדים'];
+  return[t[i]+(m[4]?' וסופת רעמים':''),m[3]&&!m[4]?.8:1,m[2]==='rain'?'rain':'snow',[.7,1.1,1.7][i],m[4]?1:0]}
+// האם השמש מעל האופק בלהבים (לסמלים שאינם מציינים יום או לילה)
+function sunUp(ms){const n=ms/864e5-10957.5,k=Math.PI/180,a=(357.529+.98560028*n)*k,l=(280.459+.98564736*n+1.915*Math.sin(a)+.02*Math.sin(2*a))*k,e=23.439*k,dec=Math.asin(Math.sin(e)*Math.sin(l)),h=(280.46062+360.98564737*n+34.816)*k-Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),f=31.373*k;
+  return Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(h)>-.0145}
+const SKY={clear:['#2f6c9b','#2f5674','#26404f'],part:['#3a6484','#304f66','#253a48'],grey:['#4a6177','#2f4152','#22303d'],fog:['#5a6b79','#43535f','#2f3b45'],storm:['#3a4857','#27333f','#1a242d'],night:['#16263a','#1a2b3c','#152230'],nightgrey:['#263442','#202d39','#18232d']};
+const c=document.getElementById('drops'),g=c.getContext('2d'),btn=document.getElementById('wet'),calm=matchMedia('(prefers-reduced-motion:reduce)'),rnd=(a,b)=>a+Math.random()*(b-a);
+let W,H,P=[],C=[],ST=[],raf=0,then=0,clock=0,push=0,y0=scrollY,on=!calm.matches,wx={cloud:.6,kind:'',amt:0,day:1,wind:8,bolt:0};
 try{const v=localStorage.getItem('lehavim-drops');if(v)on=v==='on'}catch{}
+const puff=document.createElement('canvas');puff.width=puff.height=128;{const q=puff.getContext('2d'),a=q.createRadialGradient(64,64,4,64,64,64);a.addColorStop(0,'rgba(226,236,245,.5)');a.addColorStop(.5,'rgba(226,236,245,.22)');a.addColorStop(1,'rgba(226,236,245,0)');q.fillStyle=a;q.fillRect(0,0,128,128)}
 const depth=()=>Math.min(1,Math.max(0,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
-const size=()=>{const k=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);
-  P=Array.from({length:Math.round(Math.min(340,Math.max(150,W*H/3600)))},()=>({x:Math.random()*(W+80),y:Math.random()*H,z:.35+Math.random()*.65}));paint(0)};
+function size(){const k=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);
+  P=Array.from({length:Math.round(Math.min(520,Math.max(220,W*H/2400)))},()=>({x:rnd(0,W+80),y:rnd(0,H),z:rnd(.35,1),s:rnd(0,6.3)}));
+  ST=Array.from({length:Math.round(Math.min(150,W*H/7000))},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(.5,1.5),s:rnd(0,6.3)}));
+  C=Array.from({length:12},(_,i)=>{const w=rnd(.75,1.25)*Math.max(260,Math.min(520,W*.42));return{x:rnd(-.2,1)*(W+w),y:((i*5)%12)/12*H*1.05+rnd(-30,30),w,v:rnd(16,38),s:rnd(0,6.3),b:Array.from({length:7},(_,j)=>[(j/6-.5)*w*.8,rnd(-.07,.07)*w,rnd(.32,.55)*w*(1-Math.abs(j/6-.5))])}});paint(0)}
+function sky(){const n=!wx.day,k=wx.bolt?'storm':wx.kind==='fog'?(n?'nightgrey':'fog'):n?(wx.cloud>.6?'nightgrey':'night'):wx.cloud>.6?'grey':wx.cloud>.3?'part':'clear',a=SKY[k];
+  c.style.background=`linear-gradient(${a[0]},${a[1]} 55%,${a[2]})`;document.documentElement.style.background=a[1]}
+function glow(x,y,r,col,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.35,`rgba(${col},${a*.35})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function orb(){ // שמש או ירח, עולים אל מחוץ למסך בזמן הגלילה
+  if(wx.cloud>.6||wx.kind)return;const m=W<760,x=m?6:W*.27,y=(m?6:H*.2)-scrollY*.5,r=m?26:34;if(y<-320)return;
+  if(wx.day){glow(x,y,(m?150:300)+Math.sin(clock*.6)*8,'255,224,150',.5);g.fillStyle='#ffe3a0'}else{glow(x,y,m?90:170,'205,222,245',.3);g.fillStyle='#dfe8f2'}
+  g.beginPath();g.arc(x,y,r,0,7);g.fill();if(!wx.day){g.fillStyle='rgba(120,142,168,.35)';for(const a of[[-.3,-.2,.22],[.25,.3,.16],[.3,-.35,.12]]){g.beginPath();g.arc(x+a[0]*r,y+a[1]*r,a[2]*r,0,7);g.fill()}}}
 function paint(dt){
-  const d=depth(),n=P.length*Math.min(1,.18+.72*d+push*.25),v=520+420*d+900*push;
-  g.clearRect(0,0,W,H);g.strokeStyle='#cfe8fb';g.lineCap='round';
-  for(let i=0;i<n;i++){const q=P[i],l=(12+16*d+22*push)*q.z;q.y+=v*q.z*dt;q.x-=v*q.z*dt*.14;
-    if(q.y-l>H){q.y=-Math.random()*60;q.x=Math.random()*(W+80)}
-    g.globalAlpha=.12+.24*q.z;g.lineWidth=.6+q.z;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x+l*.14,q.y-l);g.stroke()}
+  const d=depth(),rush=1+push*3;clock+=dt;g.globalAlpha=1;g.clearRect(0,0,W,H);
+  if(!wx.day&&wx.cloud<=.6&&wx.kind!=='fog'){g.fillStyle='#e6effa';for(const q of ST){g.globalAlpha=(.3+.3*Math.sin(clock*1.2+q.s))*(1-wx.cloud)+.12;g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()}g.globalAlpha=1}
+  orb();
+  const nc=Math.round(wx.cloud*12),wv=Math.min(2.2,.6+wx.wind/14);
+  for(let i=0;i<nc;i++){const q=C[i];q.x+=q.v*wv*rush*dt;if(q.x-q.w>W)q.x=-q.w;g.globalAlpha=wx.day?.2:.13;const y=q.y+Math.sin(clock*.35+q.s)*9;q.b.forEach((b,j)=>{const z=b[2]*(1+.09*Math.sin(clock*.5+q.s+j*1.7));g.drawImage(puff,q.x+b[0]-z,y+b[1]-z*.6,z*2,z*1.2)})}
+  if(wx.kind==='fog')for(let i=0;i<7;i++){const w=W*1.5,x=Math.sin(clock*.13*(1+i%3*.3)+i*1.9)*W*.22-W*.25;g.globalAlpha=(wx.day?.3:.18)*(.6+.4*d);g.drawImage(puff,x,(i-.5)/6.5*H-H*.16,w,H*.34)}
+  if(wx.kind==='rain'){
+    const n=P.length*Math.min(1,(.09+.11*wx.amt+.4*d+push*.15)*wx.amt),v=(520+420*d+900*push)*(.8+.2*wx.amt),tilt=.05+Math.min(.4,wx.wind/110);g.strokeStyle='#cfe8fb';g.lineCap='round';
+    for(let i=0;i<n;i++){const q=P[i],l=(12+16*d+22*push)*q.z;q.y+=v*q.z*dt;q.x-=v*q.z*dt*tilt;if(q.y-l>H||q.x<-20){q.y=q.y-l>H?rnd(-60,0):q.y;q.x=q.x<-20?W+20:rnd(0,W*(1+tilt))}
+      g.globalAlpha=.12+.24*q.z;g.lineWidth=.6+q.z;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x+l*tilt,q.y-l);g.stroke()}}
+  if(wx.kind==='snow'){const n=P.length*Math.min(1,(.25+.45*d)*wx.amt);g.fillStyle='#f2f7fc';
+    for(let i=0;i<n;i++){const q=P[i];q.y+=(28+50*q.z)*rush*dt;q.x+=Math.sin(clock+q.s)*14*dt;if(q.y>H+5){q.y=-5;q.x=rnd(0,W)}g.globalAlpha=.25+.45*q.z;g.beginPath();g.arc(q.x,q.y,1+2*q.z,0,7);g.fill()}}
+  if(wx.bolt&&on){const t=clock%9;if(t<1.4){g.globalAlpha=.2*Math.sin(t/1.4*Math.PI);g.fillStyle='#dbe8ff';g.fillRect(0,0,W,H)}} // הבהוב רך ואיטי, בלי הבזקים
+  g.globalAlpha=1;
 }
 function tick(t){const dt=Math.min(.05,(t-then)/1000||0);then=t;push*=Math.exp(-dt*2.5);paint(dt);raf=requestAnimationFrame(tick)}
-function sync(){cancelAnimationFrame(raf);raf=0;btn.lastChild.textContent=on?'עצירת הגשם':'הפעלת הגשם';btn.querySelector('path').setAttribute('d',on?'M3 2h4v12H3zM9 2h4v12H9z':'M4 2l10 6-10 6z');if(on&&!document.hidden){then=performance.now();raf=requestAnimationFrame(tick)}else{push=0;paint(0)}}
+function sync(){cancelAnimationFrame(raf);raf=0;btn.lastChild.textContent=on?'עצירת האנימציה':'הפעלת האנימציה';btn.querySelector('path').setAttribute('d',on?'M3 2h4v12H3zM9 2h4v12H9z':'M4 2l10 6-10 6z');if(on&&!document.hidden){then=performance.now();raf=requestAnimationFrame(tick)}else{push=0;paint(0)}}
+function apply(j){
+  const now=Date.now(),e=j.properties.timeseries.filter(x=>Date.parse(x.time)<=now).pop()||j.properties.timeseries[0];if(Math.abs(now-Date.parse(e.time))>108e5)throw 0;
+  const v=e.data.instant.details,sym=e.data.next_1_hours.summary.symbol_code,w=scene(sym);if(typeof v.air_temperature!=='number')throw 0;
+  wx={cloud:w[1],kind:w[2]||'',amt:w[3]||0,bolt:w[4]||0,day:/_day/.test(sym)||!/_night/.test(sym)&&sunUp(now),wind:(v.wind_speed??2)*3.6};sky();paint(0);
+  document.getElementById('wxt').textContent=`עכשיו בלהבים: \u2066${Math.round(v.air_temperature)}°\u2069, ${w[0]}`;document.getElementById('wx').hidden=false}
+async function weather(){
+  try{const r=await fetch(API,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;apply(await r.json())}
+  catch{document.getElementById('wx').hidden=true;wx={cloud:.8,kind:'',amt:0,day:sunUp(Date.now()),wind:8,bolt:0};sky();paint(0)}
+}
 addEventListener('scroll',()=>{if(on)push=Math.min(1,push+Math.abs(scrollY-y0)/900);y0=scrollY;if(!on)paint(0)},{passive:true});
 addEventListener('resize',size);document.addEventListener('visibilitychange',sync);
 btn.onclick=()=>{on=!on;try{localStorage.setItem('lehavim-drops',on?'on':'off')}catch{}sync()};
-size();sync();
+document.getElementById('again').addEventListener('click',weather);
+size();sync();weather();
 }
 </script>
 </body></html>
