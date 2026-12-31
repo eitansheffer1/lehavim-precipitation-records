@@ -36,14 +36,15 @@ h3{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between}
 .row{display:grid;white-space:nowrap;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:38px;padding:0;background:none;text-align:start}
 button.row{min-height:44px;border-radius:6px}button.row:hover{background:var(--line)}button.row[aria-pressed=true]{font-weight:700}
 .bar{position:relative;height:20px;margin-inline-end:78px;display:block}
-.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--precipitation);border-radius:4px 0 0 4px}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--precipitation);border-radius:0 4px 4px 0}
+.row,.d{direction:ltr}.row>span:first-child,.d>span:first-child{direction:rtl}.days h3{flex-direction:row-reverse} /* העמודות גדלות משמאל לימין */
 .others i{background:var(--ghost)}.others [aria-pressed=true] i{background:var(--precipitation)}
 .bar u{position:absolute;inset-block:-5px;width:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
 .bar span{position:absolute;top:-2px;padding-inline-start:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .deep{background:rgb(20 31 41/.34)}
 .days{columns:4 230px;column-gap:40px}.days section{margin:0 0 24px}.days h3{break-after:avoid}
 .d{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px;min-height:28px}
-.d i{height:8px;background:var(--precipitation);border-radius:4px 0 0 4px}.d span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+.d i{height:8px;background:var(--precipitation);border-radius:0 4px 4px 0}.d span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
 .scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:2px;width:100%;font-variant-numeric:tabular-nums}
 th{font-weight:500;font-size:14px;padding:8px 6px;color:var(--soft)}td{text-align:center;padding:9px 6px;border-radius:4px}.name{text-align:start;white-space:nowrap;color:var(--ink)}td.sum{font-weight:700}
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0}.rec dd{margin:0;font-size:34px;font-weight:700;line-height:1.15}.rec small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
@@ -124,7 +125,7 @@ function render(){
   const last=s.over?6:mon(D.asof),li=ORD.indexOf(last);
   $('months').innerHTML=ORD.map((m,j)=>{const v=s.mo[m]||0,fut=!s.over&&j>li;return`<div class="row"><span>${MN[m-1]}</span><span class="bar"><i style="width:${v/M*100}%"></i><u style="inset-inline-start:${mavg[m]/M*100}%"></u><span style="inset-inline-start:${Math.max(v,mavg[m]*1.0)/M*100}%">${fut?'':f(v)}</span></span></div>`}).join('');
   const T=Math.max(...ys.map(y=>S[y].t));
-  $('seasons').innerHTML=[...ys].reverse().map(y=>`<button class="row" data-y="${y}" aria-pressed="${y===cur}"><span>${nm(y)}</span><span class="bar"><i style="width:${S[y].t/T*100}%"></i><u style="inset-inline-start:${tavg/T*100}%"></u><span style="inset-inline-start:${Math.max(S[y].t,tavg)/T*100}%">${f(S[y].t)}${S[y].over?'':' עד כה'}</span></span></button>`).join('');
+  $('seasons').innerHTML=[...ys].reverse().map(y=>`<button class="row" data-y="${y}" aria-pressed="${y===cur}"><span>${nm(y)}</span><span class="bar"><i style="width:${S[y].t/T*100}%"></i><u style="inset-inline-start:${tavg/T*100}%"></u><span style="inset-inline-start:${Math.max(S[y].t,tavg)/T*100}%">\u2067${f(S[y].t)}${S[y].over?'':' עד כה'}\u2069</span></span></button>`).join('');
   $('daysub').textContent=`${s.r.length} ימים בעונת ${nm(cur)}, במ״מ.`;
   $('days').innerHTML=ORD.concat(7,8).filter(m=>s.mo[m]).map(m=>`<section><h3><span>${MN[m-1]}</span><span>${f(s.mo[m])} מ״מ</span></h3>${s.r.filter(x=>mon(x[0])===m).map(x=>`<div class="d"><span>${+x[0].slice(8)}.${m} יום ${WD[new Date(utc(x[0])).getUTCDay()]}</span><i style="width:${x[1]/mx[1]*100}%"></i><span>${f(x[1])}</span></div>`).join('')}</section>`).join('');
   const H=Math.max(...ys.flatMap(y=>Object.values(S[y].mo)));
