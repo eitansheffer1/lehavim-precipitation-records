@@ -47,7 +47,7 @@ button.row{min-height:44px;border-radius:6px}button.row:hover{background:var(--l
 th{font-weight:500;font-size:14px;padding:8px 6px;color:var(--soft)}td{text-align:center;padding:9px 6px;border-radius:4px}.name{text-align:start;white-space:nowrap;color:var(--ink)}td.sum{font-weight:700}
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0}.rec dd{margin:0;font-size:34px;font-weight:700;line-height:1.15}.rec small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
 #wet{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));inset-inline-end:16px;display:flex;gap:10px;align-items:center;min-height:48px;padding:0 18px;border-radius:24px;background:var(--precipitation);color:var(--on);font-weight:500;box-shadow:0 4px 16px rgb(10 20 30/.45)}#wet:hover{background:#c3e4ff}#wet:focus-visible{outline-color:var(--ink)}
-footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .credits{margin-top:24px;color:var(--ink);font-size:16px}footer p{max-width:70ch;margin:0 0 8px}
+footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .credits{margin-top:24px;color:var(--ink);font-size:16px}footer .made{margin-top:20px;font-size:12px}footer p{max-width:70ch;margin:0 0 8px}
 @media(min-width:761px){#months .row{min-height:57px}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.kpi,.rec{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi dd{font-size:26px}}
 @media(max-width:600px){table{font-size:14px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
@@ -71,7 +71,7 @@ footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .c
 <div class="band"><div class="in"><h2>חודש מול חודש</h2><p>מ״מ בכל חודש. ככל שהכחול חזק יותר, ירד יותר גשם.</p><div class="scroll" tabindex="0" role="region" aria-label="טבלת חודשים ועונות"><table id="heat"></table></div></div></div>
 <div class="band deep"><div class="in"><h2>שיאים מאז 2014</h2><p>מתוך כל המדידות בגיליון.</p><dl class="rec" id="rec"></dl></div></div>
 </main>
-<footer class="band"><div class="in"><p>עונה נמשכת מספטמבר עד אוגוסט. הממוצעים מחושבים מהמדידות היומיות של העונות שהסתיימו בלבד.</p><p id="fixes"></p><p class="credits">האפליקציה נבנתה על ידי <b>איתן שפר</b>.<br>כל הנתונים נאספים ומעודכנים על ידי <b>ד״ר ליאת שפר</b>.</p></div></footer>
+<footer class="band"><div class="in"><p>עונה נמשכת מספטמבר עד אוגוסט. הממוצעים מחושבים מהמדידות היומיות של העונות שהסתיימו בלבד.</p><p id="fixes"></p><p class="credits"><b>ד״ר ליאת שפר</b> אוספת ומעדכנת את הנתונים מאז 2024.</p><p class="made">האפליקציה נבנתה על ידי איתן שפר</p></div></footer>
 <button id="wet"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor"/></svg><span>עצירת הגשם</span></button>
 <script>
 {
