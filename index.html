@@ -23,7 +23,7 @@ button,select,.file{font:inherit;color:inherit;min-height:44px;border:0;border-r
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;margin:28px 0 22px;font-weight:700;max-width:22ch;text-wrap:balance}
 h2{font-size:26px;line-height:1.2;margin:0 0 4px}h2+p{margin:0 0 18px;color:var(--soft)}
 h3{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between}
-.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 18px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 18px}
 .kpi dt{color:var(--skyink);font-size:15px}.kpi dd{margin:0;font-size:30px;font-weight:700;line-height:1.2}.kpi small{display:block;font-size:14px;font-weight:400;color:var(--skyink)}
 #plot{position:relative}#plot svg{display:block;width:100%;height:clamp(270px,40vh,400px);direction:ltr;touch-action:pan-y}
 #plot text{font-size:13px;fill:var(--skyink)}#plot .big{font-size:15px;font-weight:700;fill:var(--ink)}
@@ -116,9 +116,8 @@ function render(){
   $('head').textContent=s.over?`בעונת ${nm(cur)} ירדו ${f(s.t)} מ״מ, ${cmp}`:`${f(s.t)} מ״מ מתחילת העונה, ${cmp}${pc<3?'':' לתאריך הזה'}`;
   $('season').innerHTML=[...ys].reverse().map(y=>`<option value="${y}"${y===cur?' selected':''}>עונת ${nm(y)}</option>`).join('');
   const i=ys.indexOf(cur);$('older').disabled=i<1;$('newer').disabled=i===ys.length-1;
-  const mx=s.r.reduce((a,x)=>x[1]>a[1]?x:a),wm=Object.entries(s.mo).reduce((a,x)=>x[1]>a[1]?x:a);
-  const rank=ys.filter(y=>(s.over?S[y].over:true)&&S[y].c[s.to]>s.t).length+1,of=s.over?done.length:ys.length;
-  $('kpi').innerHTML=[[s.over?'ממוצע לעונה':`ממוצע עד ${ixd(s.to)}`,f(base,0),'מ״מ'],['ימי גשם',s.r.length,`הראשון: ${dm(s.r[0][0])}`],['היום הגשום ביותר',f(mx[1]),`מ״מ, ${dm(mx[0])}`],[s.over?'דירוג העונה':'דירוג לתאריך הזה',`${rank} מתוך ${of}`,`החודש הבולט: ${MN[wm[0]-1]}`]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}<small>${a[2]}</small></dd></div>`).join('');
+  const mx=s.r.reduce((a,x)=>x[1]>a[1]?x:a);
+  $('kpi').innerHTML=[[s.over?'ממוצע לעונה':`ממוצע עד ${ixd(s.to)}`,f(base,0),'מ״מ'],['ימי גשם',s.r.length,`הראשון: ${dm(s.r[0][0])}`],['היום הגשום ביותר',f(mx[1]),`מ״מ, ${dm(mx[0])}`]].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}<small>${a[2]}</small></dd></div>`).join('');
   const M=Math.max(...ORD.flatMap(m=>[s.mo[m]||0,mavg[m]]));
   const last=s.over?6:mon(D.asof),li=ORD.indexOf(last);
   $('months').innerHTML=ORD.map((m,j)=>{const v=s.mo[m]||0,fut=!s.over&&j>li;return`<div class="row"><span>${MN[m-1]}</span><span class="bar"><i style="width:${v/M*100}%"></i><u style="inset-inline-start:${mavg[m]/M*100}%"></u><span style="inset-inline-start:${Math.max(v,mavg[m]*1.0)/M*100}%">${fut?'':f(v)}</span></span></div>`}).join('');
