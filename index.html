@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lehavim Precipitation Records</title>
+<title>משקעים בלהבים</title>
 <meta name="claude:search" content="אפליקציית משקעים בעברית: כמויות הגשם בלהבים לפי יום, חודש ועונה מאז 2014. בוחרים עונה ומשווים אותה לממוצע ולשאר העונות בגרף מצטבר, בעמודות חודשיות, בטבלה צבעונית וברשימת ימי הגשם. Precipitation tracker, precipitation log, weather dashboard in Hebrew, slate blue-grey with an animated background that follows the current weather in Lehavim.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -37,8 +37,8 @@ h3{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between}
 button.row{min-height:44px;border-radius:6px}button.row:hover{background:var(--line)}button.row[aria-pressed=true]{font-weight:700}
 .bar{position:relative;height:20px;margin-inline-end:78px;display:block}
 .bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--precipitation);border-radius:0 4px 4px 0}
-/* אזור הגרפים מסודר משמאל לימין; הטקסט עצמו נשאר עברי */
-.ltr{direction:ltr}.ltr h2,.ltr p,.ltr h3 span,.row>span:first-child,.d>span:first-child{direction:rtl;text-align:left}
+/* הגרפים עצמם מסודרים משמאל לימין; הכותרות וההסברים מימין לשמאל */
+.ltr{direction:ltr}.ltr h2,.ltr p,.ltr h3{direction:rtl}.row>span:first-child,.d>span:first-child{direction:rtl;text-align:left}
 .others i{background:var(--ghost)}.others [aria-pressed=true] i{background:var(--precipitation)}
 .bar u{position:absolute;inset-block:-5px;width:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
 .bar span{position:absolute;top:-2px;padding-inline-start:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -59,7 +59,7 @@ footer .in{padding-bottom:56px}footer{color:var(--soft);font-size:15px}footer .c
 <body>
 <canvas id="drops" aria-hidden="true"></canvas>
 <header class="band"><div class="in">
-<div class="top"><b lang="en" dir="ltr">Lehavim Precipitation Records</b><div class="pick"><button id="older" aria-label="העונה הקודמת">›</button><select id="season" aria-label="בחירת עונה"></select><button id="newer" aria-label="העונה הבאה">‹</button></div></div>
+<div class="top"><b>משקעים בלהבים</b><div class="pick"><button id="older" aria-label="העונה הקודמת">›</button><select id="season" aria-label="בחירת עונה"></select><button id="newer" aria-label="העונה הבאה">‹</button></div></div>
 <p id="wx" hidden><span id="wxt"></span> <a id="wxs" href="https://www.met.no/en" target="_blank" rel="noopener" lang="en" dir="ltr">MET Norway</a></p>
 <h1 id="head"></h1>
 <dl class="kpi" id="kpi"></dl>
